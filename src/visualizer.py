@@ -188,7 +188,7 @@ def plot_all_charts(
     ax.invert_yaxis()
     ax.set_xlabel("Annualized Sharpe Ratio (Risk-Adjusted Return, 2006-2026)", fontweight="bold")
     ax.set_title("Chart 4: Hyean Dec 4th Week Strategy vs Alternative Portfolios (2006-2026)", fontweight="bold", fontsize=11.5)
-    ax.set_xlim(min(bt_df["sharpe_ratio"].min() - 0.25, -0.5), bt_df["sharpe_ratio"].max() + 0.85)
+    ax.set_xlim(min(bt_df["sharpe_ratio"].min() - 0.25, -0.5), bt_df["sharpe_ratio"].max() + 1.05)
     ax.grid(axis="x")
 
     for i, row in bt_df.iterrows():
