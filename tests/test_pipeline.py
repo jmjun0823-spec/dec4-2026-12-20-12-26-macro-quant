@@ -32,7 +32,8 @@ def test_end_to_end_verification():
 
 
 def test_outputs_generated_when_present():
-    claims_csv = Path("outputs/all_dec4_claims_verification.csv")
+    out_dir = Path("outputs")
+    claims_csv = out_dir / "all_dec4_claims_verification.csv"
     if claims_csv.exists():
         c_df = pd.read_csv(claims_csv)
         assert list(c_df.columns) == [
@@ -45,7 +46,18 @@ def test_outputs_generated_when_present():
         ]
         assert bool(c_df["verified"].all()) is True
 
-    summary_md = Path("outputs/dec4_verification_summary.md")
+        expected_charts = [
+            "chart_1_triple_shock_diagnostics_2006_2026.png",
+            "chart_2_double_macro_scenarios_2006_2026.png",
+            "chart_3_thin_liquidity_and_yearend_flows.png",
+            "chart_4_strategy_backtest_2006_2026.png",
+        ]
+        for chart_name in expected_charts:
+            chart_path = out_dir / chart_name
+            assert chart_path.exists(), f"Missing chart: {chart_name}"
+            assert chart_path.stat().st_size > 0, f"Empty chart: {chart_name}"
+
+    summary_md = out_dir / "dec4_verification_summary.md"
     if summary_md.exists():
         text = summary_md.read_text(encoding="utf-8")
         assert "ALL_CLAIMS_VERIFIED = True" in text
