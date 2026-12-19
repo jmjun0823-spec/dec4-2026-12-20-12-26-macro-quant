@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hyean-dec4-double-macro-thin-liquidity-quant"
+version = "1.0.0"
+description = "21-year panel & 2,000-path Python-R cross-validation for Dec 4th Week Double Macro, Thin Liquidity & Year-End Flow Strategy"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
