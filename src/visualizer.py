@@ -103,9 +103,9 @@ def plot_all_charts(
     ax1.set_xticklabels(["1. Goldilocks\n(GDP↑ PCE↓)", "2. Tightening\n(GDP↑ PCE↑)", "3. Stagflation\n(GDP↓ PCE↑)"])
     ax1.set_title("Chart 2A: Double Macro (GDP × PCE) Asset Returns", fontweight="bold", fontsize=11)
     ax1.set_ylabel("Mean Daily Return (%)", fontweight="bold")
-    ax1.set_ylim(-1.35, 1.35)
+    ax1.set_ylim(-1.35, 1.65)
     ax1.grid(axis="y")
-    ax1.legend(loc="upper right", fontsize=8.5)
+    ax1.legend(loc="upper right", fontsize=8.5, framealpha=0.92)
     _annotate_bars(ax1, b_ai, fmt="{:+.2f}", offset=0.04)
     _annotate_bars(ax1, b_gd, fmt="{:+.2f}", offset=0.04)
 
@@ -120,7 +120,7 @@ def plot_all_charts(
     ax2.set_ylabel("Basis Points (bp)", fontweight="bold")
     ax2.set_ylim(-6.0, 12.0)
     ax2.grid(axis="y")
-    ax2.legend(loc="upper left", fontsize=8.5)
+    ax2.legend(loc="upper left", fontsize=8.5, framealpha=0.92)
     _annotate_bars(ax2, b_y10, fmt="{:+.1f}", offset=0.3)
 
     plt.tight_layout()
@@ -147,7 +147,7 @@ def plot_all_charts(
     ax1.set_ylabel("Percentage (%)", fontweight="bold")
     ax1.set_ylim(0, 125)
     ax1.grid(axis="y")
-    ax1.legend(loc="upper right", fontsize=8.5)
+    ax1.legend(loc="upper right", fontsize=8.5, framealpha=0.92)
     _annotate_bars(ax1, b_norm, fmt="{:.1f}%", offset=2.0)
     _annotate_bars(ax1, b_thin, fmt="{:.1f}%", offset=2.0)
 
@@ -188,18 +188,11 @@ def plot_all_charts(
     ax.invert_yaxis()
     ax.set_xlabel("Annualized Sharpe Ratio (Risk-Adjusted Return, 2006-2026)", fontweight="bold")
     ax.set_title("Chart 4: Hyean Dec 4th Week Strategy vs Alternative Portfolios (2006-2026)", fontweight="bold", fontsize=11.5)
-    ax.set_xlim(min(bt_df["sharpe_ratio"].min() - 0.25, -0.5), bt_df["sharpe_ratio"].max() + 0.75)
+    ax.set_xlim(min(bt_df["sharpe_ratio"].min() - 0.25, -0.5), bt_df["sharpe_ratio"].max() + 0.85)
     ax.grid(axis="x")
 
     for i, row in bt_df.iterrows():
         x_val = max(row["sharpe_ratio"], 0.0) + 0.03
         label = (
             f"Sharpe {row['sharpe_ratio']:+.3f} | "
-            f"CAGR {row['cagr_pct']:+.2f}% | "
-            f"MDD {row['max_drawdown_pct']:.2f}%"
-        )
-        ax.text(x_val, i, label, va="center", ha="left", fontsize=9, fontweight="bold")
-
-    plt.tight_layout()
-    plt.savefig(output_dir / "chart_4_strategy_backtest_2006_2026.png")
-    plt.close()
+            f"CAGR {row
