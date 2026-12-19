@@ -193,6 +193,12 @@ def plot_all_charts(
 
     for i, row in bt_df.iterrows():
         x_val = max(row["sharpe_ratio"], 0.0) + 0.03
-        label = (
-            f"Sharpe {row['sharpe_ratio']:+.3f} | "
-            f"CAGR {row
+        sharpe_v = row["sharpe_ratio"]
+        cagr_v = row["cagr_pct"]
+        mdd_v = row["max_drawdown_pct"]
+        label = f"Sharpe {sharpe_v:+.3f} | CAGR {cagr_v:+.2f}% | MDD {mdd_v:.2f}%"
+        ax.text(x_val, i, label, va="center", ha="left", fontsize=9, fontweight="bold")
+
+    plt.tight_layout()
+    plt.savefig(output_dir / "chart_4_strategy_backtest_2006_2026.png")
+    plt.close()
