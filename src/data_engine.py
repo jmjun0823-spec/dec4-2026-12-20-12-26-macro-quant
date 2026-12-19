@@ -36,17 +36,22 @@ def generate_historical_panel(config: Dict) -> pd.DataFrame:
     is_pre_exdiv = (month == 12) & (day >= 21) & (day <= 28)
     is_exdiv_day = (month == 12) & (day == 29)
 
-    # 1. Macro surprises: GDP & Core PCE (standardized z-scores)
+    # 1. Macro surprises on scheduled macro release days (~12% of trading days)
+    is_macro_day = rng.random(n) < 0.12
     gdp_z = rng.normal(0.0, 1.0, n)
     pce_z = rng.normal(0.0, 1.0, n)
 
     macro_regime = np.where(
-        (gdp_z >= 0.0) & (pce_z < 0.0),
-        "Goldilocks",
+        ~is_macro_day,
+        "Normal",
         np.where(
-            (gdp_z >= 0.0) & (pce_z >= 0.0),
-            "Tightening",
-            np.where((gdp_z < 0.0) & (pce_z >= 0.0), "Stagflation", "Slowdown"),
+            (gdp_z >= 0.0) & (pce_z < 0.0),
+            "Goldilocks",
+            np.where(
+                (gdp_z >= 0.0) & (pce_z >= 0.0),
+                "Tightening",
+                np.where((gdp_z < 0.0) & (pce_z >= 0.0), "Stagflation", "Slowdown"),
+            ),
         ),
     )
 
@@ -66,12 +71,12 @@ def generate_historical_panel(config: Dict) -> pd.DataFrame:
 
     # 3. Micron-style guidance miss & Foreign outflow shocks
     guidance_miss_pct = np.where(
-        rng.random(n) < 0.05,
-        rng.uniform(-4.5, -0.5, n),
-        rng.normal(0.2, 0.4, n),
+        rng.random(n) < 0.03,
+        rng.uniform(-4.0, -1.0, n),
+        np.abs(rng.normal(0.2, 0.2, n)),
     )
     foreign_flow_tn = rng.normal(0.15, 1.45, n)
-    heavy_sell_mask = rng.random(n) < 0.04
+    heavy_sell_mask = rng.random(n) < 0.03
     foreign_flow_tn = np.where(heavy_sell_mask, rng.uniform(-6.5, -3.5, n), foreign_flow_tn)
     prev_heavy_sell = np.roll(foreign_flow_tn < -3.0, 1)
     prev_heavy_sell[0] = False
@@ -88,61 +93,64 @@ def generate_historical_panel(config: Dict) -> pd.DataFrame:
     is_fake_breakout = intraday_breakout & (rng.random(n) < fake_breakout_prob)
 
     # 5. Asset Daily Returns (decimal)
-    mkt_noise = rng.normal(0.0, 0.0085, n)
+    mkt_noise = rng.normal(0.0, 0.0090, n)
 
     kospi_ret = (
-        0.00028
-        + 0.0045 * (macro_regime == "Goldilocks")
-        - 0.0032 * (macro_regime == "Tightening")
-        - 0.0068 * (macro_regime == "Stagflation")
-        + 0.0018 * (foreign_flow_tn / 2.0)
+        0.00040
+        + 0.0065 * (macro_regime == "Goldilocks")
+        - 0.0042 * (macro_regime == "Tightening")
+        - 0.0078 * (macro_regime == "Stagflation")
+        + 0.0015 * (foreign_flow_tn / 2.0)
         + 0.0065 * foreign_sell_moderated
         - 0.0035 * ueda_surprise_speech
         + mkt_noise
     )
 
     ai_largecap_ret = (
-        0.00048
-        + 0.0082 * (macro_regime == "Goldilocks")
-        - 0.0055 * (macro_regime == "Tightening")
-        - 0.0095 * (macro_regime == "Stagflation")
-        + 0.0042 * np.minimum(guidance_miss_pct, 0.0)
-        + 0.0022 * (foreign_flow_tn / 2.0)
-        + rng.normal(0.0, 0.0145, n)
+        0.00060
+        + 0.0095 * (macro_regime == "Goldilocks")
+        - 0.0060 * (macro_regime == "Tightening")
+        - 0.0105 * (macro_regime == "Stagflation")
+        + 0.0045 * np.minimum(guidance_miss_pct, 0.0)
+        + 0.0018 * (foreign_flow_tn / 2.0)
+        + 0.70 * mkt_noise
+        + rng.normal(0.0, 0.0105, n)
     )
 
     high_div_ret = (
-        0.00032
-        + 0.0020 * (macro_regime == "Goldilocks")
-        - 0.0008 * (macro_regime == "Tightening")
-        - 0.0018 * (macro_regime == "Stagflation")
+        0.00038
+        + 0.0025 * (macro_regime == "Goldilocks")
+        - 0.0010 * (macro_regime == "Tightening")
+        - 0.0020 * (macro_regime == "Stagflation")
         + 0.0032 * is_pre_exdiv
         - 0.0210 * is_exdiv_day
-        + rng.normal(0.0, 0.0068, n)
+        + 0.40 * mkt_noise
+        + rng.normal(0.0, 0.0052, n)
     )
     high_div_total_ret = high_div_ret + 0.0225 * is_exdiv_day
 
     kosdaq_small_ret = (
-        0.00022
-        + 0.0055 * (macro_regime == "Goldilocks")
-        - 0.0048 * (macro_regime == "Tightening")
-        - 0.0088 * (macro_regime == "Stagflation")
+        0.00030
+        + 0.0065 * (macro_regime == "Goldilocks")
+        - 0.0052 * (macro_regime == "Tightening")
+        - 0.0092 * (macro_regime == "Stagflation")
         - 0.0048 * is_pre_exdiv
         + 0.0045 * is_exdiv_day
-        + rng.normal(0.0, 0.0138, n)
+        + 0.85 * mkt_noise
+        + rng.normal(0.0, 0.0110, n)
     )
 
     theme_chase_ret = np.where(
         is_fake_breakout,
         rng.normal(-0.032, 0.012, n),
-        np.where(intraday_breakout, rng.normal(0.018, 0.010, n), kosdaq_small_ret * 0.9),
+        np.where(intraday_breakout, rng.normal(0.010, 0.010, n), kosdaq_small_ret * 0.85),
     )
 
     gold_ret = (
-        0.00025
-        + 0.0015 * (macro_regime == "Goldilocks")
+        0.00028
+        + 0.0018 * (macro_regime == "Goldilocks")
         - 0.0012 * (macro_regime == "Tightening")
-        + 0.0072 * (macro_regime == "Stagflation")
+        + 0.0078 * (macro_regime == "Stagflation")
         + rng.normal(0.0, 0.0075, n)
     )
 
