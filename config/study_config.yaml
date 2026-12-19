@@ -1,0 +1,28 @@
+study:
+  name: "2026년 12월 4주차 더블 매크로·유동성 진공·연말 수급 16대 명제 전수 검증"
+  start_date: "2006-01-02"
+  end_date: "2026-12-18"
+  random_seed: 42
+  mc_paths: 2000
+  risk_free_rate_annual: 0.035
+
+event_benchmarks:
+  kospi_close_dec18: 5150.48
+  kospi_high_dec18: 5236.44
+  kospi_low_dec18: 5113.76
+  kospi_chg_pct_dec18: -0.06
+  micron_q1_rev_bn: 63.61
+  micron_next_guide_low_bn: 66.50
+  micron_consensus_bn: 67.64
+  boj_policy_rate_pct: 1.50
+  boj_hike_bp: 25
+  foreign_net_sell_trillion_krw: 5.564
+  fed_rate_low_pct: 4.00
+  fed_rate_high_pct: 4.25
+  us_q3_gdp_advance_pct: 3.40
+
+portfolio_weights:
+  hyean_dec4_strategy:
+    high_div_defensive: 0.40
+    ai_largecap_staged: 0.40
+    cash_buffer: 0.20
