@@ -1,0 +1,51 @@
+name: Dec4 Quant Verification CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.4.1"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Python pipeline (Pass 1)
+        run: python -m src.pipeline_workflow --output-dir outputs
+
+      - name: Run R independent cross-validation
+        run: Rscript r_analytics/dec4_cross_validation.R outputs/mc_dec4_stress_paths.csv outputs
+
+      - name: Run Python pipeline with R cross-validation merge (Pass 2)
+        run: python -m src.pipeline_workflow --output-dir outputs --r-summary outputs/dec4_r_summary.txt
+
+      - name: Run pytest verification suite
+        run: pytest -v
+
+      - name: Upload verification artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dec4-quant-outputs
+          path: outputs/
+
+      - name: Publish summary to GitHub Step Summary
+        run: cat outputs/dec4_verification_summary.md >> $GITHUB_STEP_SUMMARY
