@@ -1,0 +1,13 @@
+metric_id,category,label,value,unit,note
+M01,kospi_dec18,KOSPI Close (Dec 18),5150.48,pt,Intraday -0.06% defending 5150
+M02,kospi_dec18,KOSPI Intraday High,5236.44,pt,Intraday peak before triple shock
+M03,kospi_dec18,KOSPI Intraday Low,5113.76,pt,Intraday trough (range 2.38%)
+M04,micron,Micron FY27 Q1 Revenue,63.61,USD_bn,Nearly 5x YoY surge
+M05,micron,Micron Next-Q Guidance Low,66.50,USD_bn,Below consensus by -1.69%
+M06,micron,Micron Consensus Estimate,67.64,USD_bn,Market expectation
+M07,boj,BOJ Policy Rate,1.50,pct,+25bp hike (31-year high, in-line)
+M08,flows,Foreign Weekly Net Sell,5.564,KRW_tn,KOSPI+KOSDAQ combined outflow
+M09,macro,Fed Policy Rate Upper,4.25,pct,4.00-4.25% range with 2027 hike risk
+M10,macro,US Q3 GDP Advance,3.40,pct,Double Macro benchmark with Nov Core PCE
+M11,calendar,Ex-Dividend Cutoff Buy Date,20261228,yyyymmdd,Last day to buy for 12/29 ex-div
+M12,calendar,Last Trading Day 2026,20261230,yyyymmdd,12/31 market closed
